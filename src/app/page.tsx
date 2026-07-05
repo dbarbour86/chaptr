@@ -48,9 +48,8 @@ export default function Home() {
           </h1>
 
           {/* Subtext */}
-          <p className="font-sans text-sm sm:text-base text-neutral-450 dark:text-neutral-500 font-semibold tracking-wide leading-relaxed max-w-xl mx-auto animate-fade-in [animation-delay:200ms]">
-            Create a beautiful reading page in minutes. <br />
-            Your recommendations. Your voice. All in one place.
+          <p className="font-sans text-xs sm:text-sm md:text-base text-neutral-450 dark:text-neutral-500 font-semibold tracking-wide leading-relaxed max-w-xl mx-auto animate-fade-in [animation-delay:200ms]">
+            The simplest way for writers, curators, and creators to share the books that shaped them. Create a beautiful, one-page library link in minutes.
           </p>
 
           {/* Username Claim Input */}
@@ -172,6 +171,7 @@ export default function Home() {
                       author={currentlyReading[0].author}
                       recommendation={currentlyReading[0].recommendation}
                       affiliateLink={currentlyReading[0].affiliateLink}
+                      coverUrl={currentlyReading[0].coverUrl}
                       layout="horizontal"
                     />
                   </div>
@@ -191,6 +191,7 @@ export default function Home() {
                           author={book.author}
                           recommendation={book.recommendation}
                           affiliateLink={book.affiliateLink}
+                          coverUrl={book.coverUrl}
                           layout="vertical"
                         />
                       ))}

@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# chaptr.
 
-## Getting Started
+Share the books that shaped you. A premium, minimalist page to curate and share your reading recommendations, inspired by Carrd, Readwise, and Apple.
 
-First, run the development server:
+---
 
+## 🎨 Visual Identity & Design System
+
+Chaptr is styled around **"The Curator's Sanctuary"** creative guide:
+- **Quiet Authority Layouts**: High whitespace, thin borders (`border-border-light/60` / `border-neutral-850/80`), and light translucent backdrops.
+- **Tonal Color Palette**: Off-white paper background (`#FAF9F6`) in light mode, deep carbon charcoal (`#0A0A0A`) in dark mode, and a signature Forest Sage Green (`#2B543A`) for accent details and logo periods.
+- **Premium Typographic Contrast**: Serif headers (Playfair Display) paired with clean, readable sans-serif body copy (Inter).
+- **Tactile Details**: Real book covers are styled with left-spine shadows, paper noise filters, and linen creases to feel like actual physical hardcovers sitting on a shelf.
+- **Responsive Navigation**: Adaptive desktop fixed sidebars alongside a polished bottom glass navigation bar on mobile viewports.
+
+---
+
+## 🛠️ Technology Stack & Architecture
+
+- **Framework**: Next.js 16 (App Router) with React 19 and TypeScript.
+- **Styling**: Tailwind CSS v4 custom theme tokens.
+- **Database**: Supabase client connection with clean data services mapping PostgreSQL schemas to frontend interfaces.
+- **Fallback Resilience**: If database environment keys are not configured, Chaptr seamlessly falls back to local storage and Bert Kreischer's seeded comedian profile, ensuring zero crashes.
+
+---
+
+## 🚀 Getting Started
+
+### 1. Clone & Install Dependencies
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Configure Environment Variables
+Copy `.env.example` into a local configuration file:
+```bash
+cp .env.example .env.local
+```
+Add your Supabase project credentials:
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Initialize Database Tables
+Navigate to your Supabase dashboard, open the **SQL Editor**, paste the queries inside `/supabase/schema.sql`, and click **Run**. This establishes:
+*   `profiles` & `books` tables (cascade deletes, indexing, and timestamp triggers).
+*   Seeded profile and books for `username: bert` (Bert Kreischer).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 4. Run Development Server
+```bash
+npm run dev
+```
+Explore the local routes:
+*   **Landing / Explore**: `http://localhost:3000`
+*   **Seeded Profile**: `http://localhost:3000/bert`
+*   **Admin Dashboard**: `http://localhost:3000/dashboard`
+*   **Design System Showcase**: `http://localhost:3000/design-system`
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## 📐 Component Library & Showcase
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Visit `/design-system` to preview our interactive catalog of design tokens:
+- Typography scale displays
+- Color palette swatches & accent tonal ramps
+- Spacing indicators
+- Tactile shadows and elevation lifts
+- Correct/incorrect logo branding usage
+- Reusable UI elements (`Avatar`, `Badge`, `Card`, `Divider`, `EmptyState`, `Input`, `SectionHeader`, `Skeleton`, `Icon`)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## 📦 Production Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Deploy the project directly to **Vercel** with a single click. Add the environment variables `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in your Vercel project settings. Vercel will compile and optimize static page builds dynamically.

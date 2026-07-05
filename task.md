@@ -1,0 +1,40 @@
+- `[x]` Create atomic UI components under `src/components/ui/`
+  - `[x]` Avatar.tsx (Initials/Photo toggle with sizes)
+  - `[x]` Badge.tsx (Variants: primary, secondary, success, neutral)
+  - `[x]` Card.tsx (Borders, shadows, translucent)
+  - `[x]` Divider.tsx (Subtle dividers)
+  - `[x]` EmptyState.tsx (Dotted layouts, custom descriptive states)
+  - `[x]` Input.tsx (TextField, TextArea, Select elements)
+  - `[x]` SectionHeader.tsx (Shelf title text and actions)
+  - `[x]` Skeleton.tsx (Pulse shimmer blocks)
+  - `[x]` Icon.tsx (SVG paths index: Search, Link, Trash, External)
+- `[x]` Create the visual showcase page `/design-system`
+  - `[x]` Render Typography Scale & Color Swatch tables
+  - `[x]` Render Spacing visualizer & Shadow elevations
+  - `[x]` Render Logo Usage (Wordmarks, standalone dot icons, incorrect usage examples)
+  - `[x]` Render Component Catalog preview widget
+- `[x]` Refactor existing application files
+  - `[x]` Button.tsx
+  - `[x]` Header.tsx
+  - `[x]` CreatorProfile.tsx
+  - `[x]` AddBookForm.tsx
+  - `[x]` BookCard.tsx
+  - `[x]` src/app/page.tsx (Landing Page)
+  - `[x]` src/app/[username]/page.tsx (Creator bookshelf page)
+  - `[x]` src/app/dashboard/page.tsx (Admin dashboard)
+- `[x]` Initialize Supabase database integration (Phase 2)
+  - `[x]` supabase.ts (Create client and config checks)
+  - `[x]` .env.local.example (Environment variables template)
+  - `[x]` schema.sql (Tables, indices, triggers, Bert Kreischer seed data)
+  - `[x]` db.ts (Data layer helper methods mapping PostgreSQL to frontend models)
+- `[x]` Refactor Context and routes for dynamic database actions
+  - `[x]` ChaptrContext.tsx (Inject Supabase queries, hooks, and local storage fallbacks)
+  - `[x]` [username]/page.tsx (Load dynamic profiles, skeleton placeholders, Claim profile CTA block)
+- `[x]` Add developer documentation
+  - `[x]` SETUP.md (Step-by-step Supabase database configuration and deployment guide)
+- `[/]` Execute Phase 3: Product Readiness Audit
+  - `[ ]` src/app/page.tsx (Polish landing page copy, value statement, dynamic previews)
+  - `[ ]` src/app/dashboard/page.tsx (Add mobile bottom scroll padding)
+  - `[ ]` .env.example (Create environment variables template)
+  - `[ ]` README.md (Write clean deployment instructions)
+  - `[ ]` Verify with build and check logs

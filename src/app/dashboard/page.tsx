@@ -107,7 +107,7 @@ function DashboardContent() {
       </header>
 
       {/* Main content grid */}
-      <main className="flex-grow max-w-6xl w-full mx-auto px-6 py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 z-10">
+      <main className="flex-grow max-w-6xl w-full mx-auto px-6 pt-10 pb-24 md:pb-10 grid grid-cols-1 lg:grid-cols-12 gap-8 z-10">
         {/* Sidebar Navigation */}
         <aside className="lg:col-span-3">
           <DashboardSidebar activeTab={activeTab} setActiveTab={setActiveTab} username={profile.username} />
