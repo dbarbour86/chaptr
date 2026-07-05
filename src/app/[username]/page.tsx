@@ -253,6 +253,7 @@ export default function CreatorPage() {
                               author={book.author}
                               recommendation={book.recommendation}
                               affiliateLink={book.affiliateLink}
+                              coverUrl={book.coverUrl}
                               layout="horizontal"
                             />
                           ))}
@@ -266,6 +267,7 @@ export default function CreatorPage() {
                                 author={book.author}
                                 recommendation={book.recommendation}
                                 affiliateLink={book.affiliateLink}
+                                coverUrl={book.coverUrl}
                                 layout="vertical"
                               />
                             </div>

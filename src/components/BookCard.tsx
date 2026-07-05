@@ -12,10 +12,38 @@ interface BookCardProps {
   layout?: "horizontal" | "vertical";
   onDelete?: () => void;
   isAdmin?: boolean;
+  coverUrl?: string;
 }
 
-export function BookCover({ title, author, className = "" }: { title: string; author: string; className?: string }) {
+export function BookCover({
+  title,
+  author,
+  coverUrl,
+  className = "",
+}: {
+  title: string;
+  author: string;
+  coverUrl?: string;
+  className?: string;
+}) {
   const normalizedTitle = title.toLowerCase().trim();
+
+  // Render external cover image if provided
+  if (coverUrl && coverUrl.startsWith("http")) {
+    return (
+      <div className={`aspect-[2/3] w-full rounded-xs shadow-md relative overflow-hidden flex flex-col justify-between border-l-[3.5px] border-l-black/35 bg-neutral-100 dark:bg-neutral-900 ${className}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={coverUrl}
+          alt={title}
+          className="absolute inset-0 w-full h-full object-cover select-none"
+        />
+        <div className="absolute inset-0 bg-noise opacity-[0.03] pointer-events-none mix-blend-overlay" />
+        <div className="absolute top-0 bottom-0 left-0 w-2.5 bg-gradient-to-r from-black/25 to-transparent pointer-events-none" />
+        <div className="absolute inset-1.5 border border-white/10 pointer-events-none" />
+      </div>
+    );
+  }
 
   // 1. RICK RUBIN - THE CREATIVE ACT
   if (normalizedTitle.includes("creative act")) {
@@ -356,6 +384,7 @@ export default function BookCard({
   layout = "horizontal",
   onDelete,
   isAdmin = false,
+  coverUrl,
 }: BookCardProps) {
   
   if (layout === "vertical") {
@@ -364,7 +393,7 @@ export default function BookCard({
       <div className="flex flex-col h-full bg-transparent group animate-fade-in relative max-w-[170px] mx-auto text-left">
         {/* Book Cover */}
         <div className="w-full relative shadow-sm hover:shadow-md transition-shadow duration-250">
-          <BookCover title={title} author={author} className="w-full" />
+          <BookCover title={title} author={author} coverUrl={coverUrl} className="w-full" />
           
           {isAdmin && onDelete && (
             <button
@@ -414,7 +443,7 @@ export default function BookCard({
     <Card variant="default" className="flex flex-col sm:flex-row items-center sm:items-start gap-4 p-4 sm:p-5 hover:border-neutral-350 dark:hover:border-neutral-750 group relative w-full">
       {/* Book Cover */}
       <div className="w-[85px] sm:w-[95px] flex-shrink-0">
-        <BookCover title={title} author={author} />
+        <BookCover title={title} author={author} coverUrl={coverUrl} />
       </div>
 
       {/* Book Details */}

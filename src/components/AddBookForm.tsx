@@ -15,20 +15,17 @@ interface AddBookFormProps {
     collection: string;
     affiliateLink: string;
     display: boolean;
+    coverUrl?: string;
   }) => void;
   formId?: string; // To allow submitting from a header button
 }
 
-const MOCK_SEARCH_BOOKS = [
-  { title: "Atomic Habits", author: "James Clear", link: "https://amazon.com/dp/0735214539" },
-  { title: "The Psychology of Money", author: "Morgan Housel", link: "https://amazon.com/dp/0857197681" },
-  { title: "The Creative Act", author: "Rick Rubin", link: "https://amazon.com/dp/0593652886" },
-  { title: "Can't Hurt Me", author: "David Goggins", link: "https://amazon.com/dp/1544512280" },
-  { title: "The War of Art", author: "Steven Pressfield", link: "https://amazon.com/dp/1936891026" },
-  { title: "Shoe Dog", author: "Phil Knight", link: "https://amazon.com/dp/1501135929" },
-  { title: "$100M Offers", author: "Alex Hormozi", link: "https://amazon.com/dp/1737475711" },
-  { title: "Deep Work", author: "Cal Newport", link: "https://amazon.com/dp/1455586692" },
-];
+interface AutocompleteBook {
+  title: string;
+  author: string;
+  link: string;
+  coverUrl?: string;
+}
 
 export default function AddBookForm({ onAddBook, formId = "add-book-form" }: AddBookFormProps) {
   const [activeSubTab, setActiveSubTab] = useState<"search" | "manual" | "import">("search");
@@ -39,34 +36,75 @@ export default function AddBookForm({ onAddBook, formId = "add-book-form" }: Add
   const [recommendation, setRecommendation] = useState("This book changed the way I think about getting 1% better every day. Simple ideas that actually stick.");
   const [collection, setCollection] = useState("Favorites");
   const [affiliateLink, setAffiliateLink] = useState("https://amzn.to/2J9yfYb");
+  const [coverUrl, setCoverUrl] = useState("");
   const [display, setDisplay] = useState(true);
 
   // Search autocomplete state
   const [searchQuery, setSearchQuery] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [suggestions, setSuggestions] = useState<typeof MOCK_SEARCH_BOOKS>([]);
+  const [suggestions, setSuggestions] = useState<AutocompleteBook[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
   const [successMessage, setSuccessMessage] = useState(false);
 
+  // Live Open Library Autocomplete Search with Debounce
   useEffect(() => {
-    if (searchQuery.trim() === "") {
+    if (searchQuery.trim().length < 3) {
       setSuggestions([]);
+      setIsSearching(false);
       return;
     }
-    const filtered = MOCK_SEARCH_BOOKS.filter(
-      (b) =>
-        b.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        b.author.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-    setSuggestions(filtered);
+
+    setIsSearching(true);
+    const delayDebounce = setTimeout(async () => {
+      try {
+        const response = await fetch(
+          `https://openlibrary.org/search.json?q=${encodeURIComponent(
+            searchQuery.trim()
+          )}&limit=5`
+        );
+        const data = await response.json();
+        
+        if (data.docs) {
+          const formatted: AutocompleteBook[] = data.docs.map((doc: any) => {
+            const authorName = doc.author_name ? doc.author_name[0] : "Unknown Author";
+            const cover = doc.cover_i
+              ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`
+              : "";
+            
+            // Build helper Amazon search url if ISBN is present, else Open Library path
+            const link = doc.isbn && doc.isbn[0]
+              ? `https://amazon.com/s?k=${encodeURIComponent(doc.isbn[0])}`
+              : `https://openlibrary.org${doc.key}`;
+
+            return {
+              title: doc.title,
+              author: authorName,
+              link,
+              coverUrl: cover,
+            };
+          });
+          setSuggestions(formatted);
+        } else {
+          setSuggestions([]);
+        }
+      } catch (err) {
+        console.error("Open Library autocomplete error:", err);
+      } finally {
+        setIsSearching(false);
+      }
+    }, 450); // 450ms typing debounce
+
+    return () => clearTimeout(delayDebounce);
   }, [searchQuery]);
 
-  const handleSelectSuggestion = (book: typeof MOCK_SEARCH_BOOKS[number]) => {
+  const handleSelectSuggestion = (book: AutocompleteBook) => {
     setTitle(book.title);
     setAuthor(book.author);
     setAffiliateLink(book.link);
+    setCoverUrl(book.coverUrl || "");
     setSearchQuery("");
     setShowSuggestions(false);
-    setActiveSubTab("manual"); // Switch to see details
+    setActiveSubTab("manual"); // Switch to manual to view filled state details
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -80,6 +118,7 @@ export default function AddBookForm({ onAddBook, formId = "add-book-form" }: Add
       collection,
       affiliateLink: affiliateLink || "https://amazon.com",
       display,
+      coverUrl: coverUrl || "",
     });
 
     // Reset Form
@@ -88,6 +127,7 @@ export default function AddBookForm({ onAddBook, formId = "add-book-form" }: Add
     setRecommendation("");
     setCollection("Favorites");
     setAffiliateLink("");
+    setCoverUrl("");
     setDisplay(true);
     
     setSuccessMessage(true);
@@ -148,33 +188,61 @@ export default function AddBookForm({ onAddBook, formId = "add-book-form" }: Add
             {/* Tab 1: Search Autofill */}
             {activeSubTab === "search" && (
               <div className="relative">
-                <TextField
-                  label="Search Book"
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value);
-                    setShowSuggestions(true);
-                  }}
-                  onFocus={() => setShowSuggestions(true)}
-                  placeholder="Search by title, author, or ISBN"
-                  icon={<Icon name="search" className="w-4 h-4" />}
-                />
+                <div className="relative w-full">
+                  <TextField
+                    label="Search Book"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setShowSuggestions(true);
+                    }}
+                    onFocus={() => setShowSuggestions(true)}
+                    placeholder="Search by title, author, or ISBN..."
+                    icon={<Icon name="search" className="w-4 h-4" />}
+                  />
+
+                  {/* Pulsing loading dots */}
+                  {isSearching && (
+                    <div className="absolute right-4.5 top-[39px] flex items-center space-x-1 select-none">
+                      <span className="w-1.5 h-1.5 rounded-full bg-brand-green animate-pulse [animation-delay:-0.3s]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-brand-green animate-pulse [animation-delay:-0.15s]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-brand-green animate-pulse" />
+                    </div>
+                  )}
+                </div>
 
                 {/* Autocomplete Dropdown */}
                 {showSuggestions && suggestions.length > 0 && (
-                  <div className="absolute z-20 w-full mt-1 bg-white dark:bg-neutral-900 border border-border-light dark:border-border-dark rounded-xl shadow-lg max-h-48 overflow-y-auto divide-y divide-neutral-100 dark:divide-neutral-800/40">
+                  <div className="absolute z-20 w-full mt-1.5 bg-white dark:bg-neutral-900 border border-border-light dark:border-border-dark rounded-xl shadow-lg max-h-56 overflow-y-auto divide-y divide-neutral-100 dark:divide-neutral-850/50">
                     {suggestions.map((book, idx) => (
                       <button
                         key={idx}
                         type="button"
                         onClick={() => handleSelectSuggestion(book)}
-                        className="w-full text-left font-sans text-xs px-4 py-3.5 hover:bg-neutral-50 dark:hover:bg-neutral-850/60 transition-colors flex items-center justify-between cursor-pointer"
+                        className="w-full text-left font-sans text-xs px-4 py-3 hover:bg-neutral-50 dark:hover:bg-neutral-850/60 transition-colors flex items-center space-x-3.5 cursor-pointer"
                       >
-                        <div>
-                          <span className="font-bold text-neutral-800 dark:text-neutral-200 block">{book.title}</span>
-                          <span className="text-neutral-450 dark:text-neutral-500 block mt-0.5">{book.author}</span>
+                        {/* cover preview thumbnail */}
+                        {book.coverUrl ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={book.coverUrl}
+                            alt=""
+                            className="w-7 h-10 object-cover rounded-xs border border-neutral-100 dark:border-neutral-800/80 flex-shrink-0"
+                          />
+                        ) : (
+                          <div className="w-7 h-10 rounded-xs bg-[#2B543A]/10 border border-border-light dark:border-border-dark flex items-center justify-center font-serif text-[8px] text-neutral-450 flex-shrink-0">
+                            Book
+                          </div>
+                        )}
+                        
+                        <div className="flex-grow min-w-0">
+                          <span className="font-bold text-neutral-800 dark:text-neutral-200 block truncate">{book.title}</span>
+                          <span className="text-neutral-450 dark:text-neutral-500 block mt-0.5 truncate">{book.author}</span>
                         </div>
-                        <span className="text-[10px] text-brand-green font-semibold">Autofill</span>
+                        
+                        <span className="text-[10px] text-[#2B543A] dark:text-brand-green font-bold flex-shrink-0">
+                          Autofill
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -275,7 +343,7 @@ export default function AddBookForm({ onAddBook, formId = "add-book-form" }: Add
               </div>
             )}
 
-            {/* Fallback Internal Submit Button (Hidden on desktop if using Header control, visible on small layouts) */}
+            {/* Fallback Internal Submit Button */}
             <div className="pt-2 md:hidden">
               <Button
                 type="submit"
@@ -294,13 +362,14 @@ export default function AddBookForm({ onAddBook, formId = "add-book-form" }: Add
         <span className="block font-sans text-[10px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-widest mb-3 text-center sm:text-left">
           Live Card Preview
         </span>
-        <div className="border border-border-light dark:border-border-dark p-6 rounded-2xl bg-white/40 dark:bg-neutral-900/10 backdrop-blur-md shadow-lg">
+        <div className="border border-border-light dark:border-border-dark p-6 rounded-2xl bg-white/40 dark:bg-neutral-900/10 backdrop-blur-md shadow-lg animate-fade-in">
           <BookCard
             title={title || "Untitled Book"}
             author={author || "Unknown Author"}
             recommendation={recommendation || "Your recommendation quote will appear here."}
             affiliateLink={affiliateLink}
             collection={collection}
+            coverUrl={coverUrl}
             layout="vertical"
           />
         </div>
