@@ -343,12 +343,12 @@ export default function AddBookForm({ onAddBook, formId = "add-book-form" }: Add
               </div>
             )}
 
-            {/* Fallback Internal Submit Button */}
-            <div className="pt-2 md:hidden">
+            {/* Save Button */}
+            <div className="pt-3 flex justify-end">
               <Button
                 type="submit"
                 variant="primary"
-                className="w-full text-center"
+                className="w-full sm:w-auto px-6 cursor-pointer"
               >
                 Save Book Recommendation
               </Button>

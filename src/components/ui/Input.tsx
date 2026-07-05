@@ -91,7 +91,11 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           {...props}
         >
           {options.map((opt) => (
-            <option key={opt.value} value={opt.value}>
+            <option
+              key={opt.value}
+              value={opt.value}
+              className="bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-100"
+            >
               {opt.label}
             </option>
           ))}
